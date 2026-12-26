@@ -55,3 +55,50 @@ plt.show()
 
 print(f"\nSurvival rate: {df['Survived'].mean():.2%}")
 print(f"Death rate: {1 - df['Survived'].mean():.2%}")
+
+
+# Distribution of numerical features
+numerical_cols = ["Age", "Fare", "SibSp", "Parch"]
+
+fig, axes = plt.subplots(2, 2, figsize=(12, 10))
+axes = axes.flatten()
+
+for i, col in enumerate(numerical_cols):
+    axes[i].hist(df[col].dropna(), bins=30, color="#3498db", edgecolor="white", alpha=0.8)
+    axes[i].axvline(df[col].mean(), color="red", linestyle="--", label=f"Mean: {df[col].mean():.2f}")
+    axes[i].axvline(df[col].median(), color="green", linestyle="--", label=f"Median: {df[col].median():.2f}")
+    axes[i].set_title(f"Distribution of {col}")
+    axes[i].set_xlabel(col)
+    axes[i].set_ylabel("Count")
+    axes[i].legend()
+
+plt.suptitle("Numerical Feature Distributions", fontsize=14, fontweight="bold")
+plt.tight_layout()
+plt.show()
+
+# Survival by Sex and Pclass combined
+fig, ax = plt.subplots(figsize=(8, 5))
+survival_grouped = df.groupby(["Pclass", "Sex"])["Survived"].mean().unstack()
+survival_grouped.plot(kind="bar", ax=ax, color=["#e74c3c", "#3498db"])
+ax.set_title("Survival Rate by Class and Sex")
+ax.set_ylabel("Survival Rate")
+ax.set_xlabel("Passenger Class")
+ax.set_xticklabels(["1st Class", "2nd Class", "3rd Class"], rotation=0)
+ax.legend(title="Sex")
+plt.tight_layout()
+plt.show()
+# Create FamilySize feature
+df["FamilySize"] = df["SibSp"] + df["Parch"] + 1
+# Correlation heatmap of numerical features
+numeric_df = df[["Survived", "Pclass", "Age", "SibSp", "Parch", "Fare", "FamilySize"]].copy()
+numeric_df["Sex"] = df["Sex"].map({"male": 0, "female": 1})
+
+corr = numeric_df.corr()
+
+fig, ax = plt.subplots(figsize=(10, 8))
+mask = np.triu(np.ones_like(corr, dtype=bool))  # Upper triangle mask
+sns.heatmap(corr, mask=mask, annot=True, fmt=".2f", cmap="RdBu_r", center=0,
+            square=True, linewidths=1, ax=ax)
+ax.set_title("Correlation Heatmap", fontsize=14, fontweight="bold")
+plt.tight_layout()
+plt.show()
