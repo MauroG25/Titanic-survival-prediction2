@@ -41,3 +41,18 @@ X_test_scaled = scaler.transform(X_test)
 X_train_scaled = pd.DataFrame(X_train_scaled, columns=X_train.columns, index=X_train.index)
 X_test_scaled = pd.DataFrame(X_test_scaled, columns=X_test.columns, index=X_test.index)
 
+# Store results for comparison
+results = []
+trained_models = {}
+
+#logistic regression
+lr = LogisticRegression(random_state=42, max_iter=1000)
+lr.fit(X_train_scaled, y_train)
+
+y_pred_lr = lr.predict(X_test_scaled)
+metrics_lr = evaluate_model(y_test, y_pred_lr, model_name="Logistic Regression")
+results.append(metrics_lr)
+trained_models["Logistic Regression"] = lr
+
+plot_confusion_matrix(y_test, y_pred_lr, model_name="Logistic Regression")
+print(f"ROC AUC for Logistic Regression: {roc_auc_score(y_test, lr.predict_proba(X_test_scaled)[:, 1]):.4f}")
