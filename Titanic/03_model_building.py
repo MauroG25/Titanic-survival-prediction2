@@ -56,3 +56,14 @@ trained_models["Logistic Regression"] = lr
 
 plot_confusion_matrix(y_test, y_pred_lr, model_name="Logistic Regression")
 print(f"ROC AUC for Logistic Regression: {roc_auc_score(y_test, lr.predict_proba(X_test_scaled)[:, 1]):.4f}")
+
+
+#decision tree
+dt = DecisionTreeClassifier(random_state=42, max_depth=5)
+dt.fit(X_train, y_train)
+y_pred_dt = dt.predict(X_test)
+metrics_dt = evaluate_model(y_test, y_pred_dt, model_name="Decision Tree")
+results.append(metrics_dt)
+trained_models["Decision Tree"] = dt
+
+plot_confusion_matrix(y_test, y_pred_dt, model_name="Decision Tree")
