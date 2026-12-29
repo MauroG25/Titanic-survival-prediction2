@@ -67,3 +67,24 @@ results.append(metrics_dt)
 trained_models["Decision Tree"] = dt
 
 plot_confusion_matrix(y_test, y_pred_dt, model_name="Decision Tree")
+
+#random forest
+rf = RandomForestClassifier(random_state=42, n_estimators=100, max_depth=7)
+rf.fit(X_train, y_train)
+y_pred_rf = rf.predict(X_test)
+metrics_rf = evaluate_model(y_test, y_pred_rf, model_name="Random Forest")
+results.append(metrics_rf)
+trained_models["Random Forest"] = rf
+
+plot_confusion_matrix(y_test, y_pred_rf, model_name="Random Forest")
+
+# Feature importance from Random Forest
+feature_imp_rf = pd.Series(rf.feature_importances_, index=X_train.columns)
+feature_imp_rf = feature_imp_rf.sort_values(ascending=True)
+
+fig, ax = plt.subplots(figsize=(8, 6))
+feature_imp_rf.tail(10).plot(kind="barh", ax=ax, color="#3498db")
+ax.set_title("Top 10 Feature Importances (Random Forest)")
+ax.set_xlabel("Importance")
+plt.tight_layout()
+plt.show()
