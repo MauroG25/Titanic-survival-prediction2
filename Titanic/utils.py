@@ -212,3 +212,5 @@ def compare_models(results_list):
     df = pd.DataFrame(results_list)
     df = df.sort_values("F1 Score", ascending=False).reset_index(drop=True)
     return df
+
+
